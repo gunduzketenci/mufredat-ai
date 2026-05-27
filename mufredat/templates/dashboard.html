@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Müfredat.ai{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="section-title">Dashboard</div>
+    <div class="section-sub">Müfredat analiz ve içerik üretim durumu</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-ghost"
+      hx-post="/api/run"
+      hx-vals='{"phase":"analyze"}'
+      hx-target="#run-result"
+      hx-swap="innerHTML"
+      hx-indicator="#spin-analyze">
+      <span class="htmx-indicator"><span id="spin-analyze" class="spinner"></span></span>
+      Analiz Et
+    </button>
+    <button class="btn btn-ghost"
+      hx-post="/api/run"
+      hx-vals='{"phase":"generate"}'
+      hx-target="#run-result"
+      hx-swap="innerHTML"
+      hx-indicator="#spin-gen">
+      <span class="htmx-indicator"><span id="spin-gen" class="spinner"></span></span>
+      İçerik Üret
+    </button>
+    <button class="btn btn-primary"
+      hx-post="/api/run"
+      hx-vals='{"phase":"version"}'
+      hx-target="#run-result"
+      hx-swap="innerHTML"
+      hx-indicator="#spin-ver">
+      <span class="htmx-indicator"><span id="spin-ver" class="spinner"></span></span>
+      Yeni Versiyon
+    </button>
+  </div>
+</div>
+
+<div id="run-result"></div>
+
+<!-- STATS -->
+<div class="stat-grid">
+  <div class="card">
+    <div class="stat-value">{{ stats.versions }}</div>
+    <div class="stat-label">Versiyon</div>
+  </div>
+  <div class="card">
+    <div class="stat-value">{{ stats.modules }}</div>
+    <div class="stat-label">Modül</div>
+  </div>
+  <div class="card">
+    <div class="stat-value">{{ stats.lessons }}</div>
+    <div class="stat-label">Ders</div>
+  </div>
+  <div class="card">
+    <div class="stat-value">{{ stats.content }}</div>
+    <div class="stat-label">İçerik Öğesi</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+  <!-- VERSIONS -->
+  <div class="card">
+    <div class="card-title">Versiyonlar</div>
+    {% if versions %}
+    <table>
+      <thead>
+        <tr>
+          <th>Etiket</th>
+          <th>Başlık</th>
+          <th>Skor</th>
+          <th>Tarih</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for v in versions %}
+        <tr>
+          <td><code>{{ v.tag }}</code></td>
+          <td>
+            {{ v.title }}
+            {% if v.is_base %}<span class="badge badge-accent" style="margin-left:6px;">temel</span>{% endif %}
+          </td>
+          <td>
+            {% if v.score is not none %}
+              <span class="badge {% if v.score >= 70 %}badge-ok{% elif v.score >= 40 %}badge-warn{% else %}badge-err{% endif %}">
+                {{ v.score }}
+              </span>
+            {% else %}
+              <span class="badge badge-idle">—</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted);font-size:12px;">{{ v.created_at.strftime("%d.%m.%Y") if v.created_at else "—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);padding:12px 0;">Henüz versiyon yok. Önce müfredatı yükleyin.</p>
+    {% endif %}
+  </div>
+
+  <!-- RECENT RUNS -->
+  <div class="card">
+    <div class="card-title">Son Çalışmalar</div>
+    {% if recent_runs %}
+    <table>
+      <thead>
+        <tr><th>Faz</th><th>Durum</th><th>Özet</th></tr>
+      </thead>
+      <tbody>
+      {% for r in recent_runs %}
+        <tr>
+          <td><code>{{ r.phase }}</code></td>
+          <td>
+            <span class="badge {% if r.status == 'success' %}badge-ok{% elif r.status == 'running' %}badge-accent{% else %}badge-err{% endif %}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td style="color:var(--muted);font-size:12px;">{{ (r.summary or "")[:60] }}{% if r.summary and r.summary|length > 60 %}…{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);padding:12px 0;">Henüz çalışma kaydı yok.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

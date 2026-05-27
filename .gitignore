@@ -1,0 +1,27 @@
+# Ortam
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Veritabanı
+data/*.db
+data/*.db-journal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Log
+*.log

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Versiyonlar — Müfredat.ai{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="section-title">Versiyonlar</div>
+    <div class="section-sub">Müfredatın evrim geçmişi</div>
+  </div>
+  <button class="btn btn-primary"
+    hx-post="/api/run"
+    hx-vals='{"phase":"version"}'
+    hx-target="#ver-result"
+    hx-swap="innerHTML">
+    + Yeni Versiyon Üret
+  </button>
+</div>
+
+<div id="ver-result" style="margin-bottom:16px;"></div>
+
+{% if not versions %}
+<div class="card" style="text-align:center;padding:48px;">
+  <p style="color:var(--muted);font-size:15px;">Henüz versiyon yok.</p>
+</div>
+{% else %}
+
+<div style="display:flex;flex-direction:column;gap:12px;">
+{% for v in versions %}
+<div class="card">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div style="flex:1;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <code style="font-size:13px;">{{ v.tag }}</code>
+        {% if v.is_base %}
+          <span class="badge badge-accent">temel</span>
+        {% endif %}
+        {% if v.score is not none %}
+          <span class="badge {% if v.score >= 70 %}badge-ok{% elif v.score >= 40 %}badge-warn{% else %}badge-err{% endif %}">
+            skor: {{ v.score }}/100
+          </span>
+        {% endif %}
+      </div>
+      <div style="font-weight:600;font-size:15px;color:var(--text);margin-bottom:4px;">{{ v.title }}</div>
+      {% if v.description %}
+        <div style="font-size:13px;color:var(--muted);">{{ v.description }}</div>
+      {% endif %}
+    </div>
+    <div style="text-align:right;color:var(--muted);font-size:12px;min-width:90px;">
+      {{ v.created_at.strftime("%d.%m.%Y %H:%M") if v.created_at else "—" }}
+    </div>
+    <div>
+      <a href="/modules?version={{ v.tag }}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">
+        Modülleri Gör →
+      </a>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+
+{% endif %}
+{% endblock %}

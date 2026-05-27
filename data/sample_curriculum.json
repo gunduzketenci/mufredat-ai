@@ -1,0 +1,87 @@
+{
+  "version": { "tag": "v1", "title": "Senaryo Mimarlığı — Temel Program", "is_base": true },
+  "blocks": [
+    {
+      "title": "Blok A — Zemin",
+      "modules": [
+        {
+          "code": "M1", "title": "Sinema Dili",
+          "summary": "Sinemanın görsel dilini, kurgu mantığını ve anlatı araçlarını kavramak.",
+          "lessons": [
+            { "code": "M1A", "title": "Görüntünün Grameri", "summary": "Çerçeveleme, açı ve kompozisyon ilkeleri." },
+            { "code": "M1B", "title": "Kurgu ve Zaman", "summary": "Montaj teknikleri ve zamanın yeniden inşası." },
+            { "code": "M1C", "title": "Ses ve Görüntü İlişkisi", "summary": "Diegetik/non-diegetik ses, müzik ve anlam." },
+            { "code": "M1D", "title": "Tür ve Kod", "summary": "Sinema türleri ve izleyici beklentileri." }
+          ]
+        },
+        {
+          "code": "M2", "title": "Hikaye Mimarisi",
+          "summary": "Dramatik yapının temel ilkeleri ve anlatı mimarisi.",
+          "lessons": [
+            { "code": "M2A", "title": "Üç Perdelik Yapı", "summary": "Kurulum, çatışma, çözüm — dramatik yerçekimi." },
+            { "code": "M2B", "title": "Dönüm Noktaları", "summary": "Olay örgüsünü yönlendiren kritik anlar." },
+            { "code": "M2C", "title": "Alt Metin ve Tema", "summary": "Söylenmeyenin gücü ve tematik bütünlük." },
+            { "code": "M2D", "title": "Anlatı Perspektifi", "summary": "Bakış açısı, güvenilmez anlatıcı, çoklu zaman." }
+          ]
+        },
+        {
+          "code": "M3", "title": "Karakter İnşası",
+          "summary": "Derinlikli, tutarlı ve dönüşen karakterler yaratmak.",
+          "lessons": [
+            { "code": "M3A", "title": "İstek ve İhtiyaç", "summary": "Karakterin yüzeysel isteği ile derin ihtiyacı arasındaki gerilim." },
+            { "code": "M3B", "title": "Karakter Yayı", "summary": "Karakterin iç dönüşüm eğrisi ve dramatik bütünlük." },
+            { "code": "M3C", "title": "Antagonist Tasarımı", "summary": "Güçlü karşı güç olmadan güçlü protagonist olmaz." },
+            { "code": "M3D", "title": "Diyalog ve Ses", "summary": "Her karakterin kendine özgü dili ve alt metni." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Blok B — Üretim",
+      "modules": [
+        {
+          "code": "M4", "title": "Sahne Yazımı",
+          "summary": "Etkili sahne yapısı, aksiyon-tepki döngüsü ve sahne ekonomisi.",
+          "lessons": [
+            { "code": "M4A", "title": "Sahne Anatomisi", "summary": "Giriş, gelişme, çıkış — mini dramatik yay." },
+            { "code": "M4B", "title": "Görsel Eylem", "summary": "Göster, söyleme: aksiyon satırı yazımı." },
+            { "code": "M4C", "title": "Diyalog Mühendisliği", "summary": "Alt metin, çatışma ve karakter sesi." },
+            { "code": "M4D", "title": "Ritim ve Tempo", "summary": "Sahne uzunluğu, beyaz alan ve nefes." }
+          ]
+        },
+        {
+          "code": "M5", "title": "Format ve Yapı",
+          "summary": "Senaryo formatı standartları ve endüstri beklentileri.",
+          "lessons": [
+            { "code": "M5A", "title": "Senaryo Formatı", "summary": "Final Draft standardı: slug, aksiyon, diyalog." },
+            { "code": "M5B", "title": "Logline ve Synopsis", "summary": "Hikayeyi bir cümlede ve bir paragrafta anlatmak." },
+            { "code": "M5C", "title": "Treatment Yazımı", "summary": "Sahne sahne özet ve görsel anlatım." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Blok C — İleri",
+      "modules": [
+        {
+          "code": "M6", "title": "Dizi Yazarlığı",
+          "summary": "TV dizisi formatı, karakter arkleri ve sezon yapısı.",
+          "lessons": [
+            { "code": "M6A", "title": "Pilot Yapısı", "summary": "Dünya tanıtımı, karakter lansmanı, kanca." },
+            { "code": "M6B", "title": "Sezon Eğrisi", "summary": "Bölüm başına hedef, sezonluk ark, cliffhanger." },
+            { "code": "M6C", "title": "Writers Room", "summary": "Takım yazarlığı, kart metodu ve outline." }
+          ]
+        },
+        {
+          "code": "M7", "title": "Final Projesi",
+          "summary": "Özgün kısa film senaryosu: geliştirme, yazım, revizyon.",
+          "lessons": [
+            { "code": "M7A", "title": "Fikir Geliştirme", "summary": "Pitch, logline ve karakter sheet." },
+            { "code": "M7B", "title": "Taslak ve Revizyon", "summary": "İlk taslaktan nihai versiyona." },
+            { "code": "M7C", "title": "Sunum", "summary": "Senaryoyu sunmak ve geri bildirim almak." }
+          ]
+        }
+      ]
+    }
+  ]
+}

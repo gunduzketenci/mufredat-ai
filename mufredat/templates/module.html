@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ module.code }} — {{ module.title }} — Müfredat.ai{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:24px;">
+  <a href="/modules?version={{ version }}" style="color:var(--muted);font-size:13px;">← Modüller</a>
+</div>
+
+<div style="margin-bottom:28px;">
+  <div class="block-tag" style="margin-bottom:6px;">{{ module.block }}</div>
+  <div class="section-title">{{ module.code }} — {{ module.title }}</div>
+  <div class="section-sub" style="margin-top:6px;">{{ module.summary }}</div>
+</div>
+
+{% if not lesson_data %}
+<div class="card" style="text-align:center;padding:40px;">
+  <p style="color:var(--muted);">Bu modül için ders bulunamadı.</p>
+</div>
+{% else %}
+
+{% for item in lesson_data %}
+{% set les = item.lesson %}
+{% set items = item.items %}
+<div class="card" style="margin-bottom:16px;">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+    <span style="font-size:11px;font-weight:700;color:var(--muted);background:rgba(255,255,255,0.06);padding:3px 8px;border-radius:4px;">
+      {{ les.code }}
+    </span>
+    <span style="font-weight:600;font-size:15px;color:var(--text);">{{ les.title }}</span>
+  </div>
+  <div style="color:var(--muted);font-size:13px;margin-bottom:16px;">{{ les.summary }}</div>
+
+  {% if items %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">
+
+    {% if items.objective %}
+    <div style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.2);border-radius:8px;padding:14px;">
+      <div style="font-size:11px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+        Kazanım
+      </div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;">{{ items.objective }}</div>
+    </div>
+    {% endif %}
+
+    {% if items.activity %}
+    <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:14px;">
+      <div style="font-size:11px;font-weight:700;color:#10b981;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+        Aktivite
+      </div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;">{{ items.activity }}</div>
+    </div>
+    {% endif %}
+
+    {% if items.assessment %}
+    <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:14px;">
+      <div style="font-size:11px;font-weight:700;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+        Değerlendirme
+      </div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;">{{ items.assessment }}</div>
+    </div>
+    {% endif %}
+
+  </div>
+  {% else %}
+  <div style="color:var(--muted);font-size:13px;padding:10px;background:rgba(255,255,255,0.03);border-radius:6px;">
+    İçerik henüz üretilmedi.
+    <button class="btn btn-ghost" style="margin-left:12px;padding:4px 10px;font-size:12px;"
+      hx-post="/api/run"
+      hx-vals='{"phase":"generate"}'
+      hx-swap="none">
+      Üret
+    </button>
+  </div>
+  {% endif %}
+
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}

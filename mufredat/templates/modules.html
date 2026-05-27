@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Modüller — Müfredat.ai{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="section-title">Modüller</div>
+    <div class="section-sub">{{ modules|length }} modül · versiyon <code>{{ current_version }}</code></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="color:var(--muted);font-size:13px;">Versiyon:</span>
+    <select onchange="location.href='/modules?version='+this.value"
+      style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:13px;cursor:pointer;">
+      {% for v in versions %}
+        <option value="{{ v.tag }}" {% if v.tag == current_version %}selected{% endif %}>
+          {{ v.tag }} — {{ v.title }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+{% if not modules %}
+<div class="card" style="text-align:center;padding:48px;">
+  <p style="color:var(--muted);font-size:15px;">Bu versiyon için modül bulunamadı.</p>
+  <p style="color:var(--muted);font-size:13px;margin-top:8px;">
+    Önce <code>scripts/seed.py</code> çalıştırın.
+  </p>
+</div>
+{% else %}
+
+{% set blocks = modules | map(attribute='block') | list | unique | list %}
+{% for block in blocks %}
+<div style="margin-bottom:32px;">
+  <div class="block-tag" style="margin-bottom:12px;">{{ block }}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+    {% for mod in modules if mod.block == block %}
+    <a href="/modules/{{ mod.code }}?version={{ current_version }}" style="text-decoration:none;">
+      <div class="card" style="cursor:pointer;transition:border-color 0.15s;"
+           onmouseover="this.style.borderColor='var(--accent)'"
+           onmouseout="this.style.borderColor='var(--border)'">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;">
+              {{ mod.code }}
+            </div>
+            <div style="font-weight:600;color:var(--text);font-size:15px;margin-bottom:6px;">
+              {{ mod.title }}
+            </div>
+            <div style="color:var(--muted);font-size:13px;line-height:1.5;">
+              {{ mod.summary }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}
