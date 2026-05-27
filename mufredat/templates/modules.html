@@ -20,11 +20,18 @@
   </div>
 </div>
 
-{% if not modules %}
+{% if not versions %}
+<div class="flash flash-info" style="margin-bottom:20px;">
+  <strong>Veritabanı boş.</strong>&nbsp;
+  Terminalde <code>python scripts/seed.py</code> çalıştırın, sonra sayfayı yenileyin.
+</div>
+{% elif not modules %}
 <div class="card" style="text-align:center;padding:48px;">
-  <p style="color:var(--muted);font-size:15px;">Bu versiyon için modül bulunamadı.</p>
+  <p style="color:var(--muted);font-size:15px;">
+    <code>{{ current_version }}</code> versiyonu için modül bulunamadı.
+  </p>
   <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-    Önce <code>scripts/seed.py</code> çalıştırın.
+    Farklı bir versiyon seçin ya da <code>python scripts/seed.py</code> ile veri yükleyin.
   </p>
 </div>
 {% else %}

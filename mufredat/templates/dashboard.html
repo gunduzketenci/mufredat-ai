@@ -2,11 +2,23 @@
 {% block title %}Dashboard — Müfredat.ai{% endblock %}
 
 {% block content %}
+
+{% if stats.versions == 0 %}
+<div class="flash flash-info" style="margin-bottom:28px;">
+  <strong>Başlangıç:</strong>&nbsp;
+  Veritabanı boş. Örnek müfredatı yüklemek için terminalde çalıştırın:
+  <code style="margin-left:6px;">python scripts/seed.py</code>
+  &nbsp;→ ardından sayfayı yenileyin.
+</div>
+{% endif %}
+
 <div class="section-header">
   <div>
     <div class="section-title">Dashboard</div>
     <div class="section-sub">Müfredat analiz ve içerik üretim durumu</div>
   </div>
+
+  {% if stats.versions > 0 %}
   <div style="display:flex;gap:8px;">
     <button class="btn btn-ghost"
       hx-post="/api/run"
@@ -36,9 +48,10 @@
       Yeni Versiyon
     </button>
   </div>
+  {% endif %}
 </div>
 
-<div id="run-result"></div>
+<div id="run-result" style="margin-bottom:8px;"></div>
 
 <!-- STATS -->
 <div class="stat-grid">
@@ -60,12 +73,23 @@
   </div>
 </div>
 
+{% if stats.versions > 0 %}
+
+{% if stats.content == 0 %}
+<div class="flash flash-warn" style="margin-bottom:20px;">
+  <strong>İçerik üretilmedi.</strong>&nbsp;
+  Dersler için kazanım, aktivite ve değerlendirme üretmek için
+  <strong>İçerik Üret</strong> butonuna tıklayın.
+  API anahtarı yoksa Mock LLM çalışır — gerçek içerik için
+  <code>.env</code> dosyasına Groq veya Gemini anahtarı ekleyin.
+</div>
+{% endif %}
+
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
 
   <!-- VERSIONS -->
   <div class="card">
     <div class="card-title">Versiyonlar</div>
-    {% if versions %}
     <table>
       <thead>
         <tr>
@@ -86,20 +110,19 @@
           <td>
             {% if v.score is not none %}
               <span class="badge {% if v.score >= 70 %}badge-ok{% elif v.score >= 40 %}badge-warn{% else %}badge-err{% endif %}">
-                {{ v.score }}
+                {{ v.score | int }}
               </span>
             {% else %}
               <span class="badge badge-idle">—</span>
             {% endif %}
           </td>
-          <td style="color:var(--muted);font-size:12px;">{{ v.created_at.strftime("%d.%m.%Y") if v.created_at else "—" }}</td>
+          <td style="color:var(--muted);font-size:12px;">
+            {{ v.created_at.strftime("%d.%m.%Y") if v.created_at else "—" }}
+          </td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
-    {% else %}
-    <p style="color:var(--muted);padding:12px 0;">Henüz versiyon yok. Önce müfredatı yükleyin.</p>
-    {% endif %}
   </div>
 
   <!-- RECENT RUNS -->
@@ -115,19 +138,54 @@
         <tr>
           <td><code>{{ r.phase }}</code></td>
           <td>
-            <span class="badge {% if r.status == 'success' %}badge-ok{% elif r.status == 'running' %}badge-accent{% else %}badge-err{% endif %}">
+            <span class="badge
+              {% if r.status == 'completed' %}badge-ok
+              {% elif r.status == 'running' %}badge-accent
+              {% else %}badge-err{% endif %}">
               {{ r.status }}
             </span>
           </td>
-          <td style="color:var(--muted);font-size:12px;">{{ (r.summary or "")[:60] }}{% if r.summary and r.summary|length > 60 %}…{% endif %}</td>
+          <td style="color:var(--muted);font-size:12px;">
+            {{ (r.summary or "")[:60] }}{% if r.summary and r.summary|length > 60 %}…{% endif %}
+          </td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
     {% else %}
-    <p style="color:var(--muted);padding:12px 0;">Henüz çalışma kaydı yok.</p>
+    <p style="color:var(--muted);padding:12px 0;font-size:13px;">
+      Henüz çalışma kaydı yok. Yukarıdaki butonlardan bir faz başlatın.
+    </p>
     {% endif %}
   </div>
 
 </div>
+
+<!-- AÇIKLAMA -->
+<div class="card" style="margin-top:20px;">
+  <div class="card-title">Pipeline Nasıl Çalışır?</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px;">
+    <div style="padding:14px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:8px;">
+      <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:6px;">1 — Analiz Et</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">
+        Modülleri ve dersleri tarar. Hangi içerikler eksik? LLM pedagojik boşlukları tespit eder.
+      </div>
+    </div>
+    <div style="padding:14px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:8px;">
+      <div style="font-size:12px;font-weight:700;color:#10b981;margin-bottom:6px;">2 — İçerik Üret</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">
+        Her ders için kazanım, aktivite ve değerlendirme üretir. Kazanımlar Bloom düzeyiyle otomatik etiketlenir.
+      </div>
+    </div>
+    <div style="padding:14px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:8px;">
+      <div style="font-size:12px;font-weight:700;color:#c084fc;margin-bottom:6px;">3 — Yeni Versiyon</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">
+        Mevcut müfredatı analiz eder, geliştirilmiş yeni versiyon üretir, 0-100 arası pedagojik skor verir.
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+
 {% endblock %}
