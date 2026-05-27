@@ -1,6 +1,7 @@
 from __future__ import annotations
 from sqlalchemy import select
 from mufredat.models import Lesson, ContentItem
+from mufredat.bloom import tag_level
 from .base import BaseAgent
 
 SYSTEM = """Sen bir müfredat içerik yazarısın.
@@ -51,7 +52,13 @@ class ContentAgent(BaseAgent):
                         summary=lesson.summary or lesson.title,
                     )
                     body = self._llm.chat(SYSTEM, prompt, max_tokens=512)
-                    self._db.add(ContentItem(lesson_id=lesson.id, kind=kind, body=body))
+                    bloom = tag_level(body) if kind == "objective" else None
+                    self._db.add(ContentItem(
+                        lesson_id=lesson.id,
+                        kind=kind,
+                        body=body,
+                        bloom_level=bloom,
+                    ))
                     created += 1
 
             self._db.commit()

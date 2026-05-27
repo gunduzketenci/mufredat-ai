@@ -2,11 +2,37 @@ from __future__ import annotations
 import json
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
-from mufredat.models import Version, Module, Lesson, VersionDiff
+from mufredat.models import Version, Module, Lesson, ContentItem, VersionDiff
+
+
+def _bloom_distribution(db: Session, version_id: int) -> dict[str, int]:
+    """Bir versiyonun tüm 'objective' içeriklerinin Bloom dağılımını döndürür."""
+    mods = db.execute(
+        select(Module).where(Module.version_id == version_id)
+    ).scalars().all()
+    dist: dict[str, int] = {}
+    for mod in mods:
+        lesson_ids = [
+            row[0] for row in db.execute(
+                select(Lesson.id).where(Lesson.module_id == mod.id)
+            ).all()
+        ]
+        if not lesson_ids:
+            continue
+        items = db.execute(
+            select(ContentItem).where(
+                ContentItem.lesson_id.in_(lesson_ids),
+                ContentItem.kind == "objective",
+            )
+        ).scalars().all()
+        for item in items:
+            key = str(item.bloom_level) if item.bloom_level else "0"
+            dist[key] = dist.get(key, 0) + 1
+    return dist
 
 
 def compute_diff(db: Session, old_ver: Version, new_ver: Version) -> dict:
-    """İki versiyon arasındaki yapısal farkı hesaplar."""
+    """İki versiyon arasındaki yapısal ve pedagojik farkı hesaplar."""
 
     def get_mods(ver_id: int) -> dict[str, Module]:
         return {
@@ -27,7 +53,7 @@ def compute_diff(db: Session, old_ver: Version, new_ver: Version) -> dict:
     old_codes = set(old_mods)
     new_codes = set(new_mods)
 
-    added = sorted(new_codes - old_codes)
+    added   = sorted(new_codes - old_codes)
     removed = sorted(old_codes - new_codes)
 
     changed = []
@@ -43,25 +69,35 @@ def compute_diff(db: Session, old_ver: Version, new_ver: Version) -> dict:
     if old_ver.score is not None and new_ver.score is not None:
         score_delta = round(new_ver.score - old_ver.score, 1)
 
+    old_bloom = _bloom_distribution(db, old_ver.id)
+    new_bloom = _bloom_distribution(db, new_ver.id)
+
+    # Bloom delta: her düzey için sayı farkı
+    all_bloom_keys = sorted(set(old_bloom) | set(new_bloom), key=lambda x: int(x))
+    bloom_delta = {
+        k: (new_bloom.get(k, 0) - old_bloom.get(k, 0))
+        for k in all_bloom_keys
+        if new_bloom.get(k, 0) - old_bloom.get(k, 0) != 0
+    }
+
     return {
         "from_tag": old_ver.tag,
-        "to_tag": new_ver.tag,
+        "to_tag":   new_ver.tag,
         "score_old": old_ver.score,
         "score_new": new_ver.score,
         "score_delta": score_delta,
-        "modules_old": len(old_mods),
-        "modules_new": len(new_mods),
+        "modules_old":   len(old_mods),
+        "modules_new":   len(new_mods),
         "modules_delta": len(new_mods) - len(old_mods),
-        "lessons_old": old_total,
-        "lessons_new": new_total,
+        "lessons_old":   old_total,
+        "lessons_new":   new_total,
         "lessons_delta": new_total - old_total,
-        "added_modules": [
-            {"code": c, "title": new_mods[c].title} for c in added
-        ],
-        "removed_modules": [
-            {"code": c, "title": old_mods[c].title} for c in removed
-        ],
+        "added_modules":   [{"code": c, "title": new_mods[c].title} for c in added],
+        "removed_modules": [{"code": c, "title": old_mods[c].title} for c in removed],
         "changed_modules": changed,
+        "bloom_old":   old_bloom,
+        "bloom_new":   new_bloom,
+        "bloom_delta": bloom_delta,
     }
 
 

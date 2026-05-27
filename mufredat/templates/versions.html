@@ -3,6 +3,14 @@
 
 {% block head %}
 <style>
+  .bloom-1 { background: rgba(100,116,139,0.15); color: #94a3b8; }
+  .bloom-2 { background: rgba(99,102,241,0.15);  color: #818cf8; }
+  .bloom-3 { background: rgba(16,185,129,0.15);  color: #10b981; }
+  .bloom-4 { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+  .bloom-5 { background: rgba(239,68,68,0.12);   color: #f87171; }
+  .bloom-6 { background: rgba(168,85,247,0.15);  color: #c084fc; }
+</style>
+<style>
   .diff-panel { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
   .diff-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
   .diff-toggle::-webkit-details-marker { display: none; }
@@ -139,6 +147,29 @@
       </div>
 
       <!-- YAPIKSAL DEĞİŞİKLİKLER -->
+      {# Bloom delta — içerik üretilmişse göster #}
+      {% set bloom_delta = diff.get("bloom_delta", {}) %}
+      {% if bloom_delta %}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px;">
+          Bloom Değişimi
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          {% set level_names = ["","Hatırla","Anla","Uygula","Analiz Et","Değerlendir","Yarat"] %}
+          {% for key, delta in bloom_delta.items() | sort %}
+          {% set lvl = key | int %}
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px;">
+            <span class="badge bloom-{{ lvl }}">D{{ lvl }}</span>
+            <span style="{% if delta > 0 %}color:var(--green){% elif delta < 0 %}color:var(--red){% else %}color:var(--muted){% endif %};font-weight:600;">
+              {% if delta > 0 %}+{% endif %}{{ delta }}
+            </span>
+            <span style="color:var(--muted);">{{ level_names[lvl] if lvl > 0 else "etiketlenmemiş" }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       {% set has_changes = diff.added_modules or diff.removed_modules or diff.changed_modules %}
       {% if has_changes %}
       <div class="diff-changes">

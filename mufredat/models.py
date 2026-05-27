@@ -58,8 +58,9 @@ class ContentItem(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id"), index=True)
-    kind: Mapped[str] = mapped_column(String(32))  # activity | objective | assessment
+    kind: Mapped[str] = mapped_column(String(32))         # activity | objective | assessment
     body: Mapped[str] = mapped_column(Text)
+    bloom_level: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1-6, sadece objective
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     lesson: Mapped[Lesson] = relationship(back_populates="content_items")

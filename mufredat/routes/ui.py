@@ -75,7 +75,7 @@ def module_detail(request: Request, code: str, version: str = "v1"):
             items = db.execute(
                 select(ContentItem).where(ContentItem.lesson_id == les.id)
             ).scalars().all()
-            lesson_data.append({"lesson": les, "items": {i.kind: i.body for i in items}})
+            lesson_data.append({"lesson": les, "content": {i.kind: i for i in items}})
         return templates.TemplateResponse(request, "module.html", {
             "module": mod,
             "lesson_data": lesson_data,
