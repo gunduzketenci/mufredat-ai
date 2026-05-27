@@ -1,6 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Versiyonlar — Müfredat.ai{% endblock %}
 
+{% block head %}
+<style>
+  .diff-panel { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .diff-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+  .diff-toggle::-webkit-details-marker { display: none; }
+  .diff-label  { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .diff-body   { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; }
+  .diff-stat   { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; }
+  .diff-stat-val { font-size: 22px; font-weight: 700; line-height: 1; }
+  .diff-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .neutral { color: var(--muted); }
+  .diff-changes { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .diff-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+  .diff-icon-add  { color: var(--green);  font-weight: 700; min-width: 14px; }
+  .diff-icon-rem  { color: var(--red);    font-weight: 700; min-width: 14px; }
+  .diff-icon-chg  { color: var(--amber);  font-weight: 700; min-width: 14px; }
+  .diff-old-title { color: var(--muted); text-decoration: line-through; font-size: 12px; }
+  details > summary { cursor: pointer; }
+  details > summary:hover .diff-label { color: var(--accent2); }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="section-header">
   <div>
@@ -26,7 +50,9 @@
 
 <div style="display:flex;flex-direction:column;gap:12px;">
 {% for v in versions %}
+{% set diff = diffs.get(v.id) %}
 <div class="card">
+  <!-- VERSİYON BAŞLIK SATIRI -->
   <div style="display:flex;align-items:center;gap:16px;">
     <div style="flex:1;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
@@ -34,26 +60,119 @@
         {% if v.is_base %}
           <span class="badge badge-accent">temel</span>
         {% endif %}
+
         {% if v.score is not none %}
-          <span class="badge {% if v.score >= 70 %}badge-ok{% elif v.score >= 40 %}badge-warn{% else %}badge-err{% endif %}">
-            skor: {{ v.score }}/100
+          {% set sc = v.score | int %}
+          <span class="badge {% if sc >= 70 %}badge-ok{% elif sc >= 40 %}badge-warn{% else %}badge-err{% endif %}">
+            {{ sc }}/100
+          </span>
+        {% endif %}
+
+        {# Skor delta rozeti #}
+        {% if diff and diff.score_delta is not none %}
+          {% set sd = diff.score_delta %}
+          <span style="font-size:12px;font-weight:700;{% if sd > 0 %}color:var(--green){% elif sd < 0 %}color:var(--red){% else %}color:var(--muted){% endif %}">
+            {% if sd > 0 %}+{% endif %}{{ sd }} puan
           </span>
         {% endif %}
       </div>
+
       <div style="font-weight:600;font-size:15px;color:var(--text);margin-bottom:4px;">{{ v.title }}</div>
       {% if v.description %}
-        <div style="font-size:13px;color:var(--muted);">{{ v.description }}</div>
+        <div style="font-size:13px;color:var(--muted);">{{ v.description | truncate(120) }}</div>
       {% endif %}
     </div>
+
     <div style="text-align:right;color:var(--muted);font-size:12px;min-width:90px;">
       {{ v.created_at.strftime("%d.%m.%Y %H:%M") if v.created_at else "—" }}
     </div>
     <div>
       <a href="/modules?version={{ v.tag }}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">
-        Modülleri Gör →
+        Modüller →
       </a>
     </div>
   </div>
+
+  <!-- DIFF PANEL (sadece diff varsa) -->
+  {% if diff %}
+  <div class="diff-panel">
+    <details>
+      <summary class="diff-toggle">
+        <span class="diff-label">
+          {{ diff.from_tag }} → {{ diff.to_tag }} &nbsp;·&nbsp;
+          {{ diff.modules_new }} modül &nbsp;·&nbsp; {{ diff.lessons_new }} ders
+          {% if diff.added_modules %}  &nbsp;·&nbsp; +{{ diff.added_modules | length }} yeni modül{% endif %}
+          {% if diff.changed_modules %} &nbsp;·&nbsp; {{ diff.changed_modules | length }} güncellendi{% endif %}
+        </span>
+        <span style="color:var(--muted);font-size:11px;margin-left:4px;">▾ detay</span>
+      </summary>
+
+      <div class="diff-body">
+        <!-- SAYISAL ÖZET -->
+        <div class="diff-stat">
+          {% if diff.score_delta is not none %}
+            {% set sd = diff.score_delta %}
+            <div class="diff-stat-val {% if sd > 0 %}pos{% elif sd < 0 %}neg{% else %}neutral{% endif %}">
+              {% if sd > 0 %}+{% endif %}{{ sd }}
+            </div>
+          {% else %}
+            <div class="diff-stat-val neutral">—</div>
+          {% endif %}
+          <div class="diff-stat-lbl">Skor değişimi</div>
+        </div>
+
+        <div class="diff-stat">
+          {% set md = diff.modules_delta %}
+          <div class="diff-stat-val {% if md > 0 %}pos{% elif md < 0 %}neg{% else %}neutral{% endif %}">
+            {% if md > 0 %}+{% endif %}{{ md }}
+          </div>
+          <div class="diff-stat-lbl">Modül değişimi ({{ diff.modules_old }} → {{ diff.modules_new }})</div>
+        </div>
+
+        <div class="diff-stat">
+          {% set ld = diff.lessons_delta %}
+          <div class="diff-stat-val {% if ld > 0 %}pos{% elif ld < 0 %}neg{% else %}neutral{% endif %}">
+            {% if ld > 0 %}+{% endif %}{{ ld }}
+          </div>
+          <div class="diff-stat-lbl">Ders değişimi ({{ diff.lessons_old }} → {{ diff.lessons_new }})</div>
+        </div>
+      </div>
+
+      <!-- YAPIKSAL DEĞİŞİKLİKLER -->
+      {% set has_changes = diff.added_modules or diff.removed_modules or diff.changed_modules %}
+      {% if has_changes %}
+      <div class="diff-changes">
+        {% for m in diff.added_modules %}
+        <div class="diff-row">
+          <span class="diff-icon-add">+</span>
+          <span><code>{{ m.code }}</code> <strong>{{ m.title }}</strong> eklendi</span>
+        </div>
+        {% endfor %}
+        {% for m in diff.removed_modules %}
+        <div class="diff-row">
+          <span class="diff-icon-rem">−</span>
+          <span><code>{{ m.code }}</code> <strong>{{ m.title }}</strong> kaldırıldı</span>
+        </div>
+        {% endfor %}
+        {% for m in diff.changed_modules %}
+        <div class="diff-row">
+          <span class="diff-icon-chg">~</span>
+          <span>
+            <code>{{ m.code }}</code>
+            <span class="diff-old-title">{{ m.old_title }}</span>
+            → <strong>{{ m.new_title }}</strong>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">Modül yapısında değişiklik yok.</div>
+      {% endif %}
+
+    </details>
+  </div>
+  {% endif %}
+
 </div>
 {% endfor %}
 </div>

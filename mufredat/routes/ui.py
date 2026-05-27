@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy import select, func
 from mufredat.db import get_session
 from mufredat.models import Version, Module, Lesson, ContentItem, RunLog
+from mufredat.diff import get_diff
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent.parent / "templates"))
 router = APIRouter()
@@ -91,8 +92,10 @@ def versions(request: Request):
         all_versions = db.execute(
             select(Version).order_by(Version.created_at.desc())
         ).scalars().all()
+        diffs = {v.id: get_diff(db, v.id) for v in all_versions}
         return templates.TemplateResponse(request, "versions.html", {
             "versions": all_versions,
+            "diffs": diffs,
         })
     finally:
         db.close()

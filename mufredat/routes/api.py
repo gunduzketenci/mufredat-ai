@@ -5,6 +5,7 @@ from sqlalchemy import select, func
 from mufredat.db import get_session
 from mufredat.models import Version, Module, Lesson, ContentItem, RunLog
 from mufredat.agents import AnalysisAgent, ContentAgent, VersionAgent
+from mufredat.diff import get_diff
 
 router = APIRouter(prefix="/api")
 
@@ -108,3 +109,19 @@ def run_phase(req: RunRequest, background_tasks: BackgroundTasks):
         raise HTTPException(400, "Geçersiz faz. Seçenekler: analyze, generate, version")
     background_tasks.add_task(_run_phase, req.phase, req.kinds)
     return {"status": "started", "phase": req.phase}
+
+
+@router.get("/diff/{version_tag}")
+def version_diff(version_tag: str):
+    """Belirtilen versiyonun bir öncekiyle farkını döndürür."""
+    db = get_session()
+    try:
+        ver = db.execute(select(Version).where(Version.tag == version_tag)).scalar_one_or_none()
+        if not ver:
+            raise HTTPException(404, f"Versiyon bulunamadı: {version_tag}")
+        diff = get_diff(db, ver.id)
+        if not diff:
+            raise HTTPException(404, f"{version_tag} için diff kaydı yok (base versiyon veya henüz üretilmedi)")
+        return diff
+    finally:
+        db.close()

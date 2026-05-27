@@ -6,6 +6,17 @@ from typing import Protocol, runtime_checkable
 log = logging.getLogger("mufredat.llm")
 
 
+def _parse_json(raw: str) -> dict:
+    raw = raw.strip()
+    if raw.startswith("```json"):
+        raw = raw[7:]
+    elif raw.startswith("```"):
+        raw = raw[3:]
+    if raw.endswith("```"):
+        raw = raw[:-3]
+    return json.loads(raw.strip())
+
+
 @runtime_checkable
 class LLMClient(Protocol):
     name: str
@@ -52,8 +63,7 @@ class GroqClient:
 
     def chat_json(self, system: str, user: str, max_tokens: int = 2048) -> dict:
         raw = self.chat(system + "\n\nYanıtını düz JSON olarak ver, markdown kullanma.", user, max_tokens)
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-        return json.loads(raw)
+        return _parse_json(raw)
 
 
 class GeminiClient:
@@ -81,8 +91,7 @@ class GeminiClient:
 
     def chat_json(self, system: str, user: str, max_tokens: int = 2048) -> dict:
         raw = self.chat(system + "\n\nYanıtını düz JSON olarak ver, markdown kullanma.", user, max_tokens)
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-        return json.loads(raw)
+        return _parse_json(raw)
 
 
 def get_client() -> LLMClient:

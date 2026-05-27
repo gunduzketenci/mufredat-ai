@@ -65,6 +65,18 @@ class ContentItem(Base):
     lesson: Mapped[Lesson] = relationship(back_populates="content_items")
 
 
+class VersionDiff(Base):
+    """İki versiyon arasındaki yapısal fark kaydı."""
+
+    __tablename__ = "version_diffs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    from_version_id: Mapped[int] = mapped_column(ForeignKey("versions.id"), index=True)
+    to_version_id: Mapped[int] = mapped_column(ForeignKey("versions.id"), unique=True, index=True)
+    diff_json: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class RunLog(Base):
     """Pipeline çalıştırma geçmişi."""
 

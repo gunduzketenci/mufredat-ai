@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 from sqlalchemy import select, func
 from mufredat.models import Version, Module, Lesson, ContentItem
+from mufredat.diff import store_diff
 from .base import BaseAgent
 
 SYSTEM = """Sen bir müfredat geliştirme uzmanısın.
@@ -139,6 +140,16 @@ class VersionAgent(BaseAgent):
                     f"{new_version.description}\n\nPuan: {score_result['score']}/100 — {score_result.get('rationale', '')}"
                 ).strip()
                 self._db.commit()
+
+            # Önceki versiyonla diff hesapla ve kaydet
+            prev_version = self._db.execute(
+                select(Version)
+                .where(Version.id != new_version.id)
+                .order_by(Version.created_at.desc())
+                .limit(1)
+            ).scalar_one_or_none()
+            if prev_version:
+                store_diff(self._db, prev_version, new_version)
 
             improvements = result.get("improvements", [])
             summary = f"{new_tag} versiyonu oluşturuldu. Skor: {score_result.get('score', '-')}/100. İyileştirmeler: {len(improvements)}"
